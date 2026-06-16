@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: acadflip-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: acadflip
+      POSTGRES_USER: acadflip
+      POSTGRES_PASSWORD: acadflip
+    ports:
+      - "5432:5432"
+    volumes:
+      - acadflip_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acadflip -d acadflip"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  acadflip_postgres_data:

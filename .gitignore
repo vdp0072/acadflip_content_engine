@@ -1,0 +1,12 @@
+.env
+.env.production
+venv/
+FE/node_modules/
+FE/dist/
+FE/*.tsbuildinfo
+__pycache__/
+*.pyc
+.pytest_cache/
+.acadflip_checkpoints*/
+output/
+acadflip_content_api.egg-info/

@@ -1,0 +1,15 @@
+.git
+.agents
+.codex
+.env
+.env.production
+venv
+FE/node_modules
+FE/dist
+FE/*.tsbuildinfo
+**/__pycache__
+*.pyc
+.pytest_cache
+.acadflip_checkpoints*
+output
+codex_sessions
