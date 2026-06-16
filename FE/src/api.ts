@@ -74,6 +74,24 @@ export async function fetchArtifactText(jobId: string, artifactName: string): Pr
   return response.text();
 }
 
+export async function downloadArtifact(jobId: string, artifactName: string): Promise<void> {
+  const response = await fetch(buildArtifactUrl(jobId, artifactName), {
+    headers: authHeader(),
+  });
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status} ${response.statusText}`);
+  }
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = artifactName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
 function authHeader(): Record<string, string> {
   const token = window.localStorage.getItem("acadflip_admin_token");
   return token ? { Authorization: `Bearer ${token}` } : {};

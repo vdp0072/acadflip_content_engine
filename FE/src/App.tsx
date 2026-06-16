@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   buildArtifactViewerUrl,
+  downloadArtifact,
   fetchArtifactText,
   fetchArtifacts,
   fetchJob,
@@ -318,6 +319,7 @@ function LoginScreen({ onLogin }: { onLogin: (token: string) => void }) {
 }
 
 function ArtifactLaunchpad({ jobId, artifacts }: { jobId: string; artifacts: ArtifactItem[] }) {
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const featured = artifacts.filter((artifact) =>
     ["deck.json", "slides.json", "learning_plan.json", "mcqs.json", "quiz.json"].includes(artifact.name),
   );
@@ -327,18 +329,27 @@ function ArtifactLaunchpad({ jobId, artifacts }: { jobId: string; artifacts: Art
       <h3>Artifacts</h3>
       <div className="artifact-links">
         {[...featured, ...secondary].map((artifact) => (
-          <a
-            className="artifact-chip"
-            href={buildArtifactViewerUrl(jobId, artifact.name)}
-            key={artifact.name}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <span>{artifactLabel(artifact.name)}</span>
-            <small>{Math.max(1, Math.round(artifact.size_bytes / 1024))} KB</small>
-          </a>
+          <div className="artifact-chip" key={artifact.name}>
+            <a href={buildArtifactViewerUrl(jobId, artifact.name)} rel="noreferrer" target="_blank">
+              <span>{artifactLabel(artifact.name)}</span>
+              <small>{Math.max(1, Math.round(artifact.size_bytes / 1024))} KB</small>
+            </a>
+            <button
+              className="ghost-button compact-button"
+              type="button"
+              onClick={() => {
+                setDownloadError(null);
+                void downloadArtifact(jobId, artifact.name).catch((err) => {
+                  setDownloadError(err instanceof Error ? err.message : "Download failed");
+                });
+              }}
+            >
+              Download
+            </button>
+          </div>
         ))}
       </div>
+      {downloadError ? <p className="message error">{downloadError}</p> : null}
     </div>
   );
 }
@@ -346,6 +357,7 @@ function ArtifactLaunchpad({ jobId, artifacts }: { jobId: string; artifacts: Art
 function ArtifactViewer({ jobId, artifactName }: { jobId: string; artifactName: string }) {
   const [content, setContent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -375,10 +387,23 @@ function ArtifactViewer({ jobId, artifactName }: { jobId: string; artifactName: 
         <div className="viewer-meta">
           <span>Job {jobId}</span>
           <span>{artifactName}</span>
+          <button
+            className="ghost-button"
+            type="button"
+            onClick={() => {
+              setDownloadError(null);
+              void downloadArtifact(jobId, artifactName).catch((err) => {
+                setDownloadError(err instanceof Error ? err.message : "Download failed");
+              });
+            }}
+          >
+            Download
+          </button>
         </div>
       </header>
 
       {error ? <p className="message error">{error}</p> : null}
+      {downloadError ? <p className="message error">{downloadError}</p> : null}
       {!content && !error ? <p className="message">Loading artifact...</p> : null}
       {parsed ? <ArtifactBody artifactName={artifactName} parsed={parsed} /> : null}
     </div>

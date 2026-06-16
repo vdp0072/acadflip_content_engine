@@ -365,6 +365,15 @@ textarea {
   transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
+.artifact-chip a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .artifact-chip:hover {
   transform: translateY(-1px);
   border-color: #9cb8d0;
@@ -378,6 +387,12 @@ textarea {
 .artifact-chip small {
   color: #6a7887;
   white-space: nowrap;
+}
+
+.compact-button {
+  flex: 0 0 auto;
+  padding: 0.42rem 0.68rem;
+  font-size: 0.86rem;
 }
 
 .viewer-hero {
